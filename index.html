@@ -1330,8 +1330,8 @@ tbody tr:hover td{background:var(--gray-50)}
           <input type="number" id="f-gk3" step="0.1" min="0" max="10" oninput="calcScores()" placeholder="Để trống nếu không có">
           <span class="calc-note">Chỉ áp dụng cho HV theo quy tắc cũ (trước 01/11/2026)</span>
         </div>
-        <div class="form-field score-input-teacher">
-          <label>Điểm đánh giá quá trình (1 GK)</label>
+        <div class="form-field score-input-teacher" id="fieldwrap-diemQuyTrinh">
+          <label id="lbl-diemQuyTrinh">Điểm đánh giá quá trình (1 GK)</label>
           <input type="number" id="f-diemQuyTrinh" step="0.1" min="0" max="10" oninput="calcScores()" placeholder="0 – 10">
         </div>
         <div class="form-field">
@@ -1340,9 +1340,9 @@ tbody tr:hover td{background:var(--gray-50)}
           <span class="calc-note" id="note-diemBTH">TB cộng GK1, GK2, GK3 (bỏ ô trống)</span>
         </div>
         <div class="form-field">
-          <label>Điểm GĐ2 (tự tính)</label>
+          <label id="lbl-diemGD2">Điểm GĐ2 (tự tính)</label>
           <input type="text" id="f-diemGD2" readonly placeholder="Tự tính">
-          <span class="calc-note">Quá trình × 80% + Bài thu hoạch × 20%</span>
+          <span class="calc-note" id="note-diemGD2">Quá trình × 80% + Bài thu hoạch × 20%</span>
         </div>
         <div class="form-field">
           <label id="lbl-diemBQ">Điểm bình quân chung (tự tính)</label>
@@ -2806,6 +2806,22 @@ function updateHVFormRuleUI(calc) {
 
   const lblGD1 = document.getElementById('lbl-diemGD1');
   if (lblGD1) lblGD1.textContent = moi ? 'Điểm phần 1 (phiếu đánh giá quá trình)' : 'Điểm GĐ1 (nhập tay)';
+
+  // [MỚI] Quy tắc mới: ô "Điểm đánh giá quá trình" thuộc Phần 2 -> đặt ngay sau Điểm Phần 1, trước 2 ô Bài thu hoạch
+  const wrapQT = document.getElementById('fieldwrap-diemQuyTrinh');
+  const wrapGD1 = document.getElementById('f-diemGD1').closest('.form-field');
+  const wrapGK1 = document.getElementById('f-gk1').closest('.form-field');
+  const wrapGK3 = document.getElementById('fieldwrap-gk3');
+  if (wrapQT && wrapGD1 && wrapGK1 && wrapGK3) {
+    if (moi) wrapGD1.parentNode.insertBefore(wrapQT, wrapGK1);
+    else wrapGK3.parentNode.insertBefore(wrapQT, wrapGK3.nextSibling);
+  }
+  const lblQT = document.getElementById('lbl-diemQuyTrinh');
+  if (lblQT) lblQT.textContent = moi ? 'Điểm đánh giá quá trình Phần 2' : 'Điểm đánh giá quá trình (1 GK)';
+  const lblGD2 = document.getElementById('lbl-diemGD2');
+  if (lblGD2) lblGD2.textContent = moi ? 'Điểm Phần 2 (tự tính)' : 'Điểm GĐ2 (tự tính)';
+  const noteGD2 = document.getElementById('note-diemGD2');
+  if (noteGD2) noteGD2.textContent = moi ? 'Quá trình Phần 2 × 80% + Bài thu hoạch × 20%' : 'Quá trình × 80% + Bài thu hoạch × 20%';
 
   const noteBTH = document.getElementById('note-diemBTH');
   if (noteBTH) noteBTH.textContent = moi ? 'TB cộng GK1, GK2 (bỏ ô trống)' : 'TB cộng GK1, GK2, GK3 (bỏ ô trống)';
