@@ -7080,14 +7080,14 @@ function openDetail(id) {
       </div>
 
       <div class="detail-card">
-        <div class="detail-card-title">Điểm số${calc.apDungQuyTacMoi ? ` <span style="font-weight:400;color:var(--text-faint);font-size:12px">(quy tắc mới — ${calc.tenNhomChucDanh})</span>` : ''}</div>
-        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm phần 1' : 'Điểm GĐ1', isNaN(parseFloat(hv.diemGD1)) ? null : parseFloat(hv.diemGD1), calc.apDungQuyTacMoi ? '(phiếu đánh giá quá trình)' : '(nhập tay)')}
+        <div class="detail-card-title">Điểm số</div>
+        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm phần 1' : 'Điểm GĐ1', isNaN(parseFloat(hv.diemGD1)) ? null : parseFloat(hv.diemGD1))}
         ${scoreRow('GK1', isNaN(parseFloat(hv.gk1)) ? null : parseFloat(hv.gk1))}
         ${scoreRow('GK2', isNaN(parseFloat(hv.gk2)) ? null : parseFloat(hv.gk2))}
         ${calc.apDungQuyTacMoi ? '' : scoreRow('GK3', isNaN(parseFloat(hv.gk3)) ? null : parseFloat(hv.gk3))}
         ${scoreRow('Điểm quá trình', isNaN(parseFloat(hv.diemQuyTrinh)) ? null : parseFloat(hv.diemQuyTrinh))}
-        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm phần 2' : 'Điểm GĐ2', gd2, '(tự tính)')}
-        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm đánh giá GĐ2 (thực tập)' : 'Bình quân chung', bq, calc.apDungQuyTacMoi ? '(Phần 1×30% + Phần 2×70%)' : '(GĐ1×30% + GĐ2×70%)')}
+        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm phần 2' : 'Điểm GĐ2', gd2)}
+        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm đánh giá GĐ2 (thực tập)' : 'Bình quân chung', bq)}
       </div>
     </div>
 
