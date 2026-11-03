@@ -968,8 +968,8 @@ tbody tr:hover td{background:var(--gray-50)}
                   <th class="th-sortable" onclick="sortHVBy('nguoiHD')">Người HD<span class="sort-arrow" id="hvArrow-nguoiHD"></span></th>
                   <th class="th-sortable" onclick="sortHVBy('hanNop')">Hạn nộp bài<span class="sort-arrow" id="hvArrow-hanNop"></span></th>
                   <th>Đề tài</th>
-                  <th class="th-sortable" onclick="sortHVBy('diemGD2')">Điểm GĐ2<span class="sort-arrow" id="hvArrow-diemGD2"></span></th>
-                  <th>BQ chung</th>
+                  <th class="th-sortable" onclick="sortHVBy('diemGD2')">Điểm phần 2/GĐ2<span class="sort-arrow" id="hvArrow-diemGD2"></span></th>
+                  <th title="HV cũ: Bình quân chung (GĐ1×30%+GĐ2×70%) · HV mới: Điểm đánh giá GĐ2 (thực tập)">BQ chung/GĐ2(TT)</th>
                   <th class="th-sortable" onclick="sortHVBy('trangThai')">Trạng thái<span class="sort-arrow" id="hvArrow-trangThai"></span></th>
                   <th></th>
                 </tr>
@@ -1218,7 +1218,7 @@ tbody tr:hover td{background:var(--gray-50)}
         </div>
         <div class="form-field">
           <label>Chức danh học tập *</label>
-          <select id="f-chucDanh" onchange="validateField('f-chucDanh')">
+          <select id="f-chucDanh" onchange="validateField('f-chucDanh');calcDates()">
             <option value="">-- Chọn --</option>
             <optgroup label="Nhóm Giám đốc">
               <option value="Thực tập Giám đốc">Thực tập Giám đốc</option>
@@ -1258,8 +1258,12 @@ tbody tr:hover td{background:var(--gray-50)}
           <input type="text" id="f-email" placeholder="VD: nguyenvana@saigoncoop.com.vn">
         </div>
         <div class="form-field">
-          <label>Đơn vị thực tập</label>
+          <label id="lbl-donVi">Đơn vị thực tập</label>
           <input type="text" id="f-donVi" placeholder="VD: CM-DVCONG">
+        </div>
+        <div class="form-field" id="fieldwrap-donVi2" style="display:none">
+          <label>Đơn vị thực tập Phần 2</label>
+          <input type="text" id="f-donVi2" placeholder="VD: CH-QUAN3">
         </div>
         <div class="form-field">
           <label>Người hướng dẫn</label>
@@ -1267,17 +1271,23 @@ tbody tr:hover td{background:var(--gray-50)}
         </div>
 
         <div class="form-section-title">Thời gian thực tập</div>
-        <div class="form-field">
+        <div class="form-field form-full">
           <label>Ngày bắt đầu thực tập *</label>
           <input type="date" id="f-ngayBatDau" oninput="calcDates();validateField('f-ngayBatDau')">
           <span class="field-err-msg" id="f-ngayBatDau-err"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Vui lòng chọn ngày bắt đầu</span></span>
+          <span class="calc-note" id="f-nhomChucDanhInfo" style="display:none;color:var(--blue,#1D4ED8);font-weight:600"></span>
         </div>
         <div class="form-field">
-          <label>Ngày giao đề tài (+ 2 tháng)</label>
+          <label id="lbl-ngayGiaoDT">Ngày giao đề tài (+ 2 tháng)</label>
           <input type="text" id="f-ngayGiaoDT" readonly placeholder="Tự tính">
         </div>
+        <div class="form-field" id="fieldwrap-hanPhan1" style="display:none">
+          <label>Hạn đánh giá Phần 1 (bắt đầu + 90 ngày)</label>
+          <input type="text" id="f-hanPhan1" readonly placeholder="Tự tính">
+          <span class="calc-note">Email nhắc hạn sẽ gửi trước 7 ngày</span>
+        </div>
         <div class="form-field">
-          <label>Ngày hoàn thành (+ 6 tháng)</label>
+          <label id="lbl-ngayHoanThanh">Ngày hoàn thành (+ 6 tháng)</label>
           <input type="text" id="f-ngayHoanThanh" readonly placeholder="Tự tính">
         </div>
         <div class="form-field">
@@ -1304,7 +1314,7 @@ tbody tr:hover td{background:var(--gray-50)}
 
         <div class="form-section-title">Điểm số</div>
         <div class="form-field score-input-teacher">
-          <label>Điểm GĐ1 (nhập tay)</label>
+          <label id="lbl-diemGD1">Điểm GĐ1 (nhập tay)</label>
           <input type="number" id="f-diemGD1" step="0.1" min="0" max="10" oninput="calcScores()" placeholder="0 – 10">
         </div>
         <div class="form-field score-input-teacher">
@@ -1315,9 +1325,10 @@ tbody tr:hover td{background:var(--gray-50)}
           <label>GK2 – Bài thu hoạch</label>
           <input type="number" id="f-gk2" step="0.1" min="0" max="10" oninput="calcScores()" placeholder="Để trống nếu không có">
         </div>
-        <div class="form-field score-input-teacher">
+        <div class="form-field score-input-teacher" id="fieldwrap-gk3">
           <label>GK3 – Bài thu hoạch</label>
           <input type="number" id="f-gk3" step="0.1" min="0" max="10" oninput="calcScores()" placeholder="Để trống nếu không có">
+          <span class="calc-note">Chỉ áp dụng cho HV theo quy tắc cũ (trước 01/11/2026)</span>
         </div>
         <div class="form-field score-input-teacher">
           <label>Điểm đánh giá quá trình (1 GK)</label>
@@ -1326,7 +1337,7 @@ tbody tr:hover td{background:var(--gray-50)}
         <div class="form-field">
           <label>Điểm bài thu hoạch (TB tự tính)</label>
           <input type="text" id="f-diemBTH" readonly placeholder="Tự tính">
-          <span class="calc-note">TB cộng GK1, GK2, GK3 (bỏ ô trống)</span>
+          <span class="calc-note" id="note-diemBTH">TB cộng GK1, GK2, GK3 (bỏ ô trống)</span>
         </div>
         <div class="form-field">
           <label>Điểm GĐ2 (tự tính)</label>
@@ -1334,9 +1345,9 @@ tbody tr:hover td{background:var(--gray-50)}
           <span class="calc-note">Quá trình × 80% + Bài thu hoạch × 20%</span>
         </div>
         <div class="form-field">
-          <label>Điểm bình quân chung (tự tính)</label>
+          <label id="lbl-diemBQ">Điểm bình quân chung (tự tính)</label>
           <input type="text" id="f-diemBQ" readonly placeholder="Tự tính">
-          <span class="calc-note">GĐ1 × 30% + GĐ2 × 70%</span>
+          <span class="calc-note" id="note-diemBQ">GĐ1 × 30% + GĐ2 × 70%</span>
         </div>
 
         <div class="form-section-title">Trạng thái & Ghi chú</div>
@@ -2555,7 +2566,7 @@ function notifItemHtml(item, kind) {
     ? `Quá hạn ${Math.abs(item.soNgayConLai)} ngày`
     : (item.soNgayConLai === 0 ? 'Hôm nay' : `Còn ${item.soNgayConLai} ngày`);
   const sub = kind === 'hv'
-    ? `Hạn nộp bài · ${escapeHTML(item.maHV || '')}`
+    ? `${escapeHTML(item.giaiDoan || 'Nộp bài')} · ${escapeHTML(item.maHV || '')}`
     : `${escapeHTML(item.giaiDoan)} · ${escapeHTML(item.chucDanh || '')}`;
   const onclick = kind === 'hv'
     ? `openDetailFromNotif('hocvien','${item.id}')`
@@ -2591,7 +2602,7 @@ function renderNotifDropdown() {
 
   let html = '';
   if (hvItems.length) {
-    html += '<div class="notif-section-label">HV quản lý cấp trung — nộp bài</div>';
+    html += '<div class="notif-section-label">HV quản lý cấp trung — nộp bài / đánh giá Phần 1</div>';
     html += hvItems.slice(0, 15).map(it => notifItemHtml(it, 'hv')).join('');
   }
   if (hvvpItems.length) {
@@ -2719,32 +2730,153 @@ function fmtDate(str) {
   if (!d || isNaN(d)) return str;
   return d.toLocaleDateString('vi-VN');
 }
+// =============================================
+// [MỚI] QUY TẮC 2 GIAI ĐOẠN THỰC TẬP — HV QUẢN LÝ CẤP TRUNG (từ 01/11/2026)
+// Mirror 1:1 với computeHV_() bên Apps Script (Code.gs) để form/bảng tính
+// đúng ngay trên trình duyệt mà không cần chờ round-trip lên server.
+//   ngayBatDau < mốc  -> quy tắc CŨ (6 tháng, 1 giai đoạn, 3 giám khảo BTH)
+//   ngayBatDau >= mốc -> quy tắc MỚI (Phần 1: 90 ngày cố định; Phần 2: số
+//                        ngày theo nhóm chức danh; 2 giám khảo BTH)
+// =============================================
+const NGAY_AP_DUNG_QUY_TAC_MOI_HV = '2026-11-01';
+const HV_SO_NGAY_PHAN1 = 90;
+const HV_NHOM_CHUC_DANH = {
+  'Thực tập Giám đốc':          { nhom: 'GD',  ten: 'Giám đốc/Quyền GĐ/PGĐ giữ quyền', soNgayPhan2: 81 },
+  'Quyền Giám đốc':             { nhom: 'GD',  ten: 'Giám đốc/Quyền GĐ/PGĐ giữ quyền', soNgayPhan2: 81 },
+  'Phó Giám đốc giữ quyền':     { nhom: 'GD',  ten: 'Giám đốc/Quyền GĐ/PGĐ giữ quyền', soNgayPhan2: 81 },
+  'GĐ':                         { nhom: 'GD',  ten: 'Giám đốc/Quyền GĐ/PGĐ giữ quyền (legacy)', soNgayPhan2: 81 },
+  'Thực tập Phó Giám đốc':      { nhom: 'PGD', ten: 'Phó giám đốc', soNgayPhan2: 75 },
+  'PGĐ':                        { nhom: 'PGD', ten: 'Phó giám đốc (legacy)', soNgayPhan2: 75 },
+  'Quyền Kế toán trưởng':           { nhom: 'KTT', ten: 'Kế toán trưởng', soNgayPhan2: 79 },
+  'Thực tập Kế toán trưởng':        { nhom: 'KTT', ten: 'Kế toán trưởng', soNgayPhan2: 79 },
+  'Nhân viên Kế toán giữ quyền':    { nhom: 'KTT', ten: 'Kế toán trưởng', soNgayPhan2: 79 },
+  'KTT':                            { nhom: 'KTT', ten: 'Kế toán trưởng (legacy)', soNgayPhan2: 79 },
+};
+function timNhomChucDanhHV(chucDanh) {
+  return HV_NHOM_CHUC_DANH[String(chucDanh || '').trim()] || null;
+}
+function apDungQuyTacMoiHV(ngayBatDauYMD) {
+  return !!ngayBatDauYMD && ngayBatDauYMD >= NGAY_AP_DUNG_QUY_TAC_MOI_HV;
+}
+
+// Tính toàn bộ mốc ngày cho 1 học viên HV cấp trung. Trả về:
+//   apDungQuyTacMoi, nhomChucDanh, tenNhomChucDanh, soNgayPhan2, tongSoNgayTT,
+//   hanPhan1, ngayHoanThanh, hanGoc (hạn nộp gốc, CHƯA áp gia hạn),
+//   hanNop (hạn nộp HIỆU LỰC, đã ưu tiên ngày gia hạn nếu có), daGiaHan
+function computeHVCalc(ngayBatDau, chucDanh, ngayGiaHan) {
+  const out = {
+    apDungQuyTacMoi: false, nhomChucDanh: '', tenNhomChucDanh: '',
+    soNgayPhan2: '', tongSoNgayTT: '',
+    hanPhan1: '', ngayHoanThanh: '', hanGoc: '', hanNop: '', daGiaHan: false
+  };
+  if (!ngayBatDau) return out;
+  const daGiaHan = !!(ngayGiaHan && String(ngayGiaHan).trim());
+  out.daGiaHan = daGiaHan;
+
+  const moi  = apDungQuyTacMoiHV(ngayBatDau);
+  const nhom = moi ? timNhomChucDanhHV(chucDanh) : null;
+
+  if (!moi || !nhom) {
+    out.ngayHoanThanh = addMonths(ngayBatDau, 6);
+    out.hanGoc = addDays(out.ngayHoanThanh, -10);
+    out.hanNop = daGiaHan ? ngayGiaHan : out.hanGoc;
+    return out;
+  }
+
+  out.apDungQuyTacMoi = true;
+  out.nhomChucDanh    = nhom.nhom;
+  out.tenNhomChucDanh = nhom.ten;
+  out.soNgayPhan2      = nhom.soNgayPhan2;
+  out.tongSoNgayTT     = HV_SO_NGAY_PHAN1 + nhom.soNgayPhan2;
+  out.hanPhan1         = addDays(ngayBatDau, HV_SO_NGAY_PHAN1 - 1);
+  out.ngayHoanThanh    = addDays(ngayBatDau, out.tongSoNgayTT - 1);
+  out.hanGoc           = addDays(out.ngayHoanThanh, -10);
+  out.hanNop           = daGiaHan ? ngayGiaHan : out.hanGoc;
+  return out;
+}
+
+// [MỚI] Cập nhật giao diện form theo đúng quy tắc (cũ/mới) của HV đang nhập:
+// ẩn/hiện ô GK3, đổi nhãn Điểm GĐ1 / Điểm bình quân chung, hiện/ẩn ô "Hạn
+// đánh giá Phần 1", hiện dòng ghi chú nhóm chức danh + số ngày.
+function updateHVFormRuleUI(calc) {
+  const moi = calc.apDungQuyTacMoi;
+
+  const gk3Wrap = document.getElementById('fieldwrap-gk3');
+  if (gk3Wrap) gk3Wrap.style.display = moi ? 'none' : '';
+
+  const lblGD1 = document.getElementById('lbl-diemGD1');
+  if (lblGD1) lblGD1.textContent = moi ? 'Điểm phần 1 (phiếu đánh giá quá trình)' : 'Điểm GĐ1 (nhập tay)';
+
+  const noteBTH = document.getElementById('note-diemBTH');
+  if (noteBTH) noteBTH.textContent = moi ? 'TB cộng GK1, GK2 (bỏ ô trống)' : 'TB cộng GK1, GK2, GK3 (bỏ ô trống)';
+
+  const lblBQ = document.getElementById('lbl-diemBQ');
+  const noteBQ = document.getElementById('note-diemBQ');
+  if (lblBQ) lblBQ.textContent = moi ? 'Điểm đánh giá GĐ2 (thực tập) (tự tính)' : 'Điểm bình quân chung (tự tính)';
+  if (noteBQ) noteBQ.textContent = moi ? 'Phần 1 × 30% + Phần 2 × 70%' : 'GĐ1 × 30% + GĐ2 × 70%';
+
+  const lblGiaoDT = document.getElementById('lbl-ngayGiaoDT');
+  if (lblGiaoDT) lblGiaoDT.textContent = moi ? 'Nhắc giao đề tài (bắt đầu Phần 2 + 2 ngày)' : 'Ngày giao đề tài (+ 2 tháng)';
+
+  const lblHoanThanh = document.getElementById('lbl-ngayHoanThanh');
+  if (lblHoanThanh) lblHoanThanh.textContent = moi
+    ? `Ngày hoàn thành (${calc.tongSoNgayTT || '90 + ...'} ngày)`
+    : 'Ngày hoàn thành (+ 6 tháng)';
+
+  const wrapPhan1 = document.getElementById('fieldwrap-hanPhan1');
+  if (wrapPhan1) wrapPhan1.style.display = moi ? '' : 'none';
+
+  // [MỚI] Quy tắc mới có 2 phần thực tập -> 2 đơn vị thực tập khác nhau
+  const lblDonVi = document.getElementById('lbl-donVi');
+  if (lblDonVi) lblDonVi.textContent = moi ? 'Đơn vị thực tập Phần 1' : 'Đơn vị thực tập';
+  const wrapDonVi2 = document.getElementById('fieldwrap-donVi2');
+  if (wrapDonVi2) wrapDonVi2.style.display = moi ? '' : 'none';
+
+  const infoNhom = document.getElementById('f-nhomChucDanhInfo');
+  if (infoNhom) {
+    infoNhom.textContent = moi
+      ? (calc.nhomChucDanh
+          ? `Nhóm: ${calc.tenNhomChucDanh} — Phần 1: ${HV_SO_NGAY_PHAN1} ngày, Phần 2: ${calc.soNgayPhan2} ngày (tổng ${calc.tongSoNgayTT} ngày)`
+          : 'Chưa xác định được nhóm chức danh cho quy tắc mới — hệ thống sẽ tạm dùng công thức cũ (6 tháng) cho đến khi chọn đúng chức danh.')
+      : '';
+    infoNhom.style.display = moi ? '' : 'none';
+  }
+}
+
 function calcDates() {
-  const start = document.getElementById('f-ngayBatDau').value;
-  document.getElementById('f-ngayGiaoDT').value    = start ? fmtDate(addMonths(start, 2)) : '';
-  document.getElementById('f-ngayHoanThanh').value = start ? fmtDate(addMonths(start, 6)) : '';
-  document.getElementById('f-hanNop').value        = start ? fmtDate(addDays(addMonths(start, 6), -10)) : '';
+  const start     = document.getElementById('f-ngayBatDau').value;
+  const chucDanh  = document.getElementById('f-chucDanh').value;
+  const giaHan    = document.getElementById('f-ngayGiaHan') ? document.getElementById('f-ngayGiaHan').value : '';
+  const calc = computeHVCalc(start, chucDanh, giaHan);
+
+  document.getElementById('f-ngayGiaoDT').value    = start ? fmtDate(calc.apDungQuyTacMoi ? addDays(addDays(start, HV_SO_NGAY_PHAN1), 2) : addMonths(start, 2)) : '';
+  document.getElementById('f-ngayHoanThanh').value = start ? fmtDate(calc.ngayHoanThanh) : '';
+  document.getElementById('f-hanNop').value        = start ? fmtDate(calc.hanGoc) : '';
+  const hanPhan1Input = document.getElementById('f-hanPhan1');
+  if (hanPhan1Input) hanPhan1Input.value = calc.hanPhan1 ? fmtDate(calc.hanPhan1) : '';
+
+  updateHVFormRuleUI(calc);
 }
 
 // [MỚI] Tính hạn nộp bài HIỆU LỰC cho 1 học viên (HV quản lý cấp trung),
-// có tính đến trường hợp học viên đã được gia hạn (hv.ngayGiaHan).
-// Nếu có ngayGiaHan -> dùng làm hạn nộp bài hiệu lực (thay cho công thức gốc
-// "ngày bắt đầu + 6 tháng − 10 ngày"). Nếu không -> dùng hạn gốc như cũ.
+// có tính đến trường hợp học viên đã được gia hạn (hv.ngayGiaHan) VÀ quy tắc
+// cũ/mới theo ngày bắt đầu (xem computeHVCalc ở trên).
 // Dùng hàm này ở MỌI nơi cần hạn nộp bài (bảng danh sách, sắp xếp, dashboard,
 // chi tiết học viên...) để đảm bảo nhất quán, thay vì tính lại rải rác.
 function computeHanNop(hv) {
-  const start = hv.ngayBatDau;
-  const hanGoc = start ? addDays(addMonths(start, 6), -10) : '';
-  const daGiaHan = !!(hv.ngayGiaHan && hv.ngayGiaHan.trim());
-  const hanNop = daGiaHan ? hv.ngayGiaHan : hanGoc;
-  return { hanNop, hanGoc, daGiaHan };
+  const calc = computeHVCalc(hv.ngayBatDau, hv.chucDanh, hv.ngayGiaHan);
+  return { hanNop: calc.hanNop, hanGoc: calc.hanGoc, daGiaHan: calc.daGiaHan };
 }
 
 // =============================================
 // SCORE CALCULATIONS
 // =============================================
 function calcScores() {
-  const vals = ['f-gk1','f-gk2','f-gk3'].map(id => {
+  const start    = document.getElementById('f-ngayBatDau').value;
+  const chucDanh = document.getElementById('f-chucDanh').value;
+  const moi = computeHVCalc(start, chucDanh, '').apDungQuyTacMoi;
+  const gkIds = moi ? ['f-gk1','f-gk2'] : ['f-gk1','f-gk2','f-gk3'];
+  const vals = gkIds.map(id => {
     const v = parseFloat(document.getElementById(id).value);
     return isNaN(v) ? null : v;
   }).filter(v => v !== null);
@@ -2775,7 +2907,9 @@ function computeScores(hv) {
       bq:  isNaN(storedBq)  ? null : storedBq,
     };
   }
-  const vals = ['gk1','gk2','gk3'].map(k => parseFloat(hv[k])).filter(v => !isNaN(v) && v !== '');
+  const moiRule = computeHVCalc(hv.ngayBatDau, hv.chucDanh, '').apDungQuyTacMoi;
+  const gkKeys = moiRule ? ['gk1','gk2'] : ['gk1','gk2','gk3'];
+  const vals = gkKeys.map(k => parseFloat(hv[k])).filter(v => !isNaN(v) && v !== '');
   const bth = vals.length > 0 ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
   const qTrinh = parseFloat(hv.diemQuyTrinh);
   const gd2 = (bth !== null && !isNaN(qTrinh)) ? (qTrinh * 0.8 + bth * 0.2) : null;
@@ -2993,6 +3127,12 @@ function sortHVBy(col) {
   hvPage = 0;
   renderTable();
 }
+// [MỚI] Hiển thị đơn vị thực tập: HV quy tắc mới có Đơn vị Phần 2 -> "P1 → P2"
+function fmtDonViHV(hv) {
+  const d1 = String(hv.donVi || '').trim(), d2 = String(hv.donVi2 || '').trim();
+  return d2 ? ((d1 || '–') + ' → ' + d2) : d1;
+}
+
 function getHVSortValue(hv, col) {
   switch (col) {
     case 'maHV': return String(hv.maHV || '');
@@ -3092,6 +3232,7 @@ function renderTable() {
 
     const { gd2, bq } = computeScores(hv);
     const { hanNop, hanGoc, daGiaHan } = computeHanNop(hv);
+    const hvCalc = computeHVCalc(hv.ngayBatDau, hv.chucDanh, hv.ngayGiaHan);
     // [FIX] Dùng parseLocalDate thay vì new Date() để tránh lệch ngày UTC
     const daysLeft = hanNop ? Math.ceil((parseLocalDate(hanNop) - today) / 86400000) : null;
 
@@ -3116,7 +3257,7 @@ function renderTable() {
     // Nội dung tooltip cho ô Đề tài
     const tooltipLines = [
       hv.tenDeTai ? `📋 ${escapeHTML(hv.tenDeTai)}` : '📋 Chưa có đề tài',
-      hv.ngayBatDau ? `📅 Bắt đầu: ${fmtDate(hv.ngayBatDau)} · Giao đề: ${fmtDate(addMonths(hv.ngayBatDau,2))} · Hoàn thành: ${fmtDate(addMonths(hv.ngayBatDau,6))}` : '',
+      hv.ngayBatDau ? `📅 Bắt đầu: ${fmtDate(hv.ngayBatDau)}${hvCalc.apDungQuyTacMoi ? ' · Hạn ĐG Phần 1: ' + fmtDate(hvCalc.hanPhan1) : ' · Giao đề: ' + fmtDate(addMonths(hv.ngayBatDau,2))} · Hoàn thành: ${fmtDate(hvCalc.ngayHoanThanh)}` : '',
       hv.sdt ? `📞 SĐT: ${escapeHTML(hv.sdt)}` : '',
       !isNaN(gd1v) ? `🎯 Điểm GĐ1: ${gd1v.toFixed(2)}` : '',
       hv.email ? `✉ ${escapeHTML(hv.email)}` : '',
@@ -3133,13 +3274,14 @@ function renderTable() {
       <td class="td-code" style="cursor:pointer" onclick="openDetail('${hv.id}')">${escapeHTML(hv.maHV)}</td>
       <td style="min-width:120px;cursor:pointer;font-weight:500" onclick="openDetail('${hv.id}')">${escapeHTML(hv.ho)} ${escapeHTML(hv.ten)}</td>
       <td style="min-width:100px"><span class="badge ${badgeCD}" style="max-width:130px;display:inline-block;white-space:normal;line-height:1.4;text-align:left">${escapeHTML(hv.chucDanh)}</span></td>
-      <td class="td-muted">${escapeHTML(hv.donVi) || '–'}</td>
+      <td class="td-muted">${escapeHTML(fmtDonViHV(hv)) || '–'}</td>
       <td class="td-muted" style="font-size:12px">${escapeHTML(hv.nguoiHD) || '–'}</td>
       <td style="font-size:12px;${hanNopStyle}${overdue}">
         <div class="td-detai-wrap" style="display:inline-block">
           ${calIcon}${fmtDate(hanNop)}${daGiaHan ? ' <span class="badge badge-sent" style="font-size:10px;padding:1px 6px">Đã gia hạn</span>' : ''}
           ${daGiaHan ? `<div class="detai-tooltip">${hanNopTooltip}</div>` : ''}
         </div>
+        ${hvCalc.apDungQuyTacMoi && hvCalc.hanPhan1 ? `<div style="font-size:10.5px;color:var(--text-faint);margin-top:2px">Phần 1: ${fmtDate(hvCalc.hanPhan1)}</div>` : ''}
       </td>
       <td>
         <div class="td-detai-wrap">
@@ -3241,20 +3383,24 @@ function updateBulkBar() {
 }
 
 function rowsToCSV(rows) {
-  const headers = ['Mã HV','Họ','Tên','Chức danh','Đơn vị TT','Người HD',
+  const headers = ['Mã HV','Họ','Tên','Chức danh','Nhóm (quy tắc mới)','Đơn vị TT (Phần 1)','Đơn vị TT Phần 2','Người HD',
     'SĐT','Email',
-    'Ngày bắt đầu','Ngày giao đề tài','Ngày hoàn thành','Hạn nộp bài (gốc)',
+    'Ngày bắt đầu','Áp dụng quy tắc','Hạn đánh giá Phần 1','Ngày giao đề tài / Nhắc giao đề tài','Tổng số ngày TT','Ngày hoàn thành','Hạn nộp bài (gốc)',
     'Ngày gia hạn','Lý do gia hạn','Hạn nộp bài (hiệu lực)',
-    'Tên đề tài','Điểm GĐ1','GK1','GK2','GK3','Điểm quá trình',
-    'Điểm bài thu hoạch','Điểm GĐ2','Điểm BQ chung','Trạng thái','Ghi chú'];
+    'Tên đề tài','Điểm GĐ1/Phần 1','GK1','GK2','GK3','Điểm quá trình',
+    'Điểm bài thu hoạch','Điểm GĐ2/Phần 2','Điểm BQ chung/GĐ2(TT)','Trạng thái','Ghi chú'];
   const data = rows.map(h => {
     const {bth,gd2,bq} = computeScores(h);
     const s = h.ngayBatDau;
     const { hanNop } = computeHanNop(h);
+    const calc = computeHVCalc(s, h.chucDanh, h.ngayGiaHan);
+    const ngayGiaoDT = calc.apDungQuyTacMoi ? addDays(addDays(s, HV_SO_NGAY_PHAN1), 2) : addMonths(s, 2);
     return [
-      h.maHV, h.ho, h.ten, h.chucDanh, h.donVi, h.nguoiHD,
+      h.maHV, h.ho, h.ten, h.chucDanh, calc.apDungQuyTacMoi ? calc.tenNhomChucDanh : '', h.donVi, h.donVi2 || '', h.nguoiHD,
       h.sdt, h.email,
-      fmtDate(s), fmtDate(addMonths(s,2)), fmtDate(addMonths(s,6)), fmtDate(addDays(addMonths(s,6),-10)),
+      fmtDate(s), calc.apDungQuyTacMoi ? 'MỚI (2 phần)' : 'CŨ (6 tháng)',
+      calc.apDungQuyTacMoi ? fmtDate(calc.hanPhan1) : '', fmtDate(ngayGiaoDT),
+      calc.apDungQuyTacMoi ? calc.tongSoNgayTT : '', fmtDate(calc.ngayHoanThanh), fmtDate(calc.hanGoc),
       h.ngayGiaHan ? fmtDate(h.ngayGiaHan) : '', h.lyDoGiaHan || '', fmtDate(hanNop),
       h.tenDeTai, h.diemGD1, h.gk1, h.gk2, h.gk3, h.diemQuyTrinh,
       bth?.toFixed(2)||'', gd2?.toFixed(2)||'', bq?.toFixed(2)||'',
@@ -3433,7 +3579,7 @@ function updateDashboard() {
       <td class="td-code">${escapeHTML(h.maHV)}</td>
       <td style="min-width:120px">${escapeHTML(h.ho)} ${escapeHTML(h.ten)}</td>
       <td style="min-width:100px"><span class="badge ${badgeCD(h.chucDanh)}" style="max-width:130px;display:inline-block;white-space:normal;line-height:1.4;text-align:left">${escapeHTML(h.chucDanh)}</span></td>
-      <td class="td-muted">${escapeHTML(h.donVi)||'–'}</td>
+      <td class="td-muted">${escapeHTML(fmtDonViHV(h))||'–'}</td>
       <td class="td-muted" style="font-size:11px">${escapeHTML(h.nguoiHD)||'–'}</td>
       <td style="${urgencyColor}">${fmtDate(h.han)}</td>
       <td>${urgencyBadge}</td>
@@ -4025,6 +4171,7 @@ function openEditHV(id) {
   document.getElementById('f-email').value       = hv.email || '';
   document.getElementById('f-chucDanh').value    = hv.chucDanh || '';
   document.getElementById('f-donVi').value       = hv.donVi || '';
+  document.getElementById('f-donVi2').value      = hv.donVi2 || '';
   document.getElementById('f-nguoiHD').value     = hv.nguoiHD || '';
   document.getElementById('f-ngayBatDau').value  = hv.ngayBatDau || '';
   document.getElementById('f-ngayGiaHan').value  = hv.ngayGiaHan || '';
@@ -4045,13 +4192,14 @@ function openEditHV(id) {
 }
 
 function clearHVForm() {
-  ['f-maHV','f-ho','f-ten','f-sdt','f-email','f-donVi','f-nguoiHD','f-ngayBatDau',
-   'f-ngayGiaoDT','f-ngayHoanThanh','f-hanNop','f-ngayGiaHan','f-lyDoGiaHan','f-tenDeTai',
+  ['f-maHV','f-ho','f-ten','f-sdt','f-email','f-donVi','f-donVi2','f-nguoiHD','f-ngayBatDau',
+   'f-ngayGiaoDT','f-ngayHoanThanh','f-hanNop','f-hanPhan1','f-ngayGiaHan','f-lyDoGiaHan','f-tenDeTai',
    'f-diemGD1','f-gk1','f-gk2','f-gk3','f-diemQuyTrinh',
    'f-diemBTH','f-diemGD2','f-diemBQ','f-ghiChu'
   ].forEach(id => document.getElementById(id).value = '');
   document.getElementById('f-chucDanh').value = '';
   document.getElementById('f-trangThai').value = 'Chưa hoàn thành';
+  calcDates();
 }
 
 async function saveHV() {
@@ -4076,6 +4224,7 @@ async function saveHV() {
     sdt:           document.getElementById('f-sdt').value.trim(),
     email:         document.getElementById('f-email').value.trim(),
     donVi:         document.getElementById('f-donVi').value.trim(),
+    donVi2:        computeHVCalc(ngayBatDauVal, chucDanh, '').apDungQuyTacMoi ? document.getElementById('f-donVi2').value.trim() : '',
     nguoiHD:       document.getElementById('f-nguoiHD').value.trim(),
     ngayBatDau:    document.getElementById('f-ngayBatDau').value,
     ngayGiaHan:    document.getElementById('f-ngayGiaHan').value,
@@ -4084,7 +4233,7 @@ async function saveHV() {
     diemGD1:       document.getElementById('f-diemGD1').value,
     gk1:           document.getElementById('f-gk1').value,
     gk2:           document.getElementById('f-gk2').value,
-    gk3:           document.getElementById('f-gk3').value,
+    gk3:           computeHVCalc(ngayBatDauVal, chucDanh, '').apDungQuyTacMoi ? '' : document.getElementById('f-gk3').value,
     diemQuyTrinh:  document.getElementById('f-diemQuyTrinh').value,
     trangThai:     document.getElementById('f-trangThai').value,
     ghiChu:        document.getElementById('f-ghiChu').value.trim(),
@@ -4189,7 +4338,7 @@ function deleteHV(id) {
   // Điền thông tin vào modal
   document.getElementById('deleteHVName').textContent = (hv.ho + ' ' + hv.ten).trim();
   document.getElementById('deleteHVMeta').textContent =
-    [hv.maHV, hv.chucDanh, hv.donVi].filter(Boolean).join(' · ');
+    [hv.maHV, hv.chucDanh, fmtDonViHV(hv)].filter(Boolean).join(' · ');
   document.getElementById('deleteHVCodeHint').textContent = hv.maHV || id;
   document.getElementById('deleteHVConfirmInput').value = '';
 
@@ -5826,7 +5975,7 @@ function downloadTemplate() {
 // =============================================
 // IMPORT EXCEL
 // =============================================
-const IMPORT_FIELDS = ['maHV','ho','ten','chucDanh','donVi','nguoiHD','ngayBatDau','ngayGiaHan','lyDoGiaHan','tenDeTai',
+const IMPORT_FIELDS = ['maHV','ho','ten','chucDanh','donVi','donVi2','nguoiHD','ngayBatDau','ngayGiaHan','lyDoGiaHan','tenDeTai',
   'diemGD1','gk1','gk2','gk3','diemQuyTrinh','trangThai','ghiChu','email','sdt'];
 
 // [MỚI] Phân tích chuỗi ngày dạng văn bản (không phải kiểu Date thật của Excel)
@@ -5906,7 +6055,7 @@ async function confirmImportExcel() {
   btn.disabled = true;
   btn.textContent = 'Đang nhập...';
 
-  let added = 0, updated = 0, failed = 0;
+  let added = 0, updated = 0, failed = 0, ignoredGK3Count = 0;
   const failedRows = [];
   const existingByMaHV = {};
   hvData.forEach(h => { if (h.maHV) existingByMaHV[String(h.maHV).trim()] = h; });
@@ -5944,8 +6093,17 @@ async function confirmImportExcel() {
         else v = (v === null || v === undefined) ? '' : String(v).trim();
         payload[f] = v;
       });
+      // [MỚI] HV thuộc quy tắc MỚI (ngày bắt đầu >= 01/11/2026, xác định được
+      // nhóm chức danh) chỉ còn 2 giám khảo bài thu hoạch — nếu file Excel vẫn
+      // có giá trị GK3, tự động bỏ qua (không lưu) và đếm lại để báo cho người dùng.
+      if (payload.gk3 && computeHVCalc(ngayBD, chucDanh, payload.ngayGiaHan).apDungQuyTacMoi) {
+        payload.gk3 = '';
+        ignoredGK3Count++;
+      }
 
       const existing = existingByMaHV[maHV];
+      // File import cũ không có cột donVi2 -> giữ nguyên Đơn vị Phần 2 đang lưu (tránh bị xóa trắng khi cập nhật)
+      if (row.donVi2 === undefined && existing) payload.donVi2 = existing.donVi2 || '';
       let res;
       try {
         if (existing) {
@@ -5980,7 +6138,7 @@ async function confirmImportExcel() {
     if (failedRows.length) console.error('[Import Excel] Các dòng lỗi:', failedRows);
 
     toast(
-      `Hoàn tất: thêm ${added}, cập nhật ${updated}` + (failed ? `, lỗi ${failed}` : ''),
+      `Hoàn tất: thêm ${added}, cập nhật ${updated}` + (failed ? `, lỗi ${failed}` : '') + (ignoredGK3Count ? `, đã bỏ qua GK3 ở ${ignoredGK3Count} dòng (quy tắc mới chỉ 2 giám khảo)` : ''),
       failed ? 'error' : 'success'
     );
 
@@ -6564,7 +6722,7 @@ async function refreshAuditLog() {
 }
 
 const FIELD_LABELS = {
-  maHV:'Mã HV', ho:'Họ', ten:'Tên', chucDanh:'Chức danh', donVi:'Đơn vị',
+  maHV:'Mã HV', ho:'Họ', ten:'Tên', chucDanh:'Chức danh', donVi:'Đơn vị', donVi2:'Đơn vị Phần 2',
   nguoiHD:'Người HD', sdt:'SĐT', email:'Email', ngayBatDau:'Ngày bắt đầu',
   ngayGiaHan:'Ngày gia hạn nộp bài', lyDoGiaHan:'Lý do gia hạn',
   tenDeTai:'Đề tài', diemGD1:'Điểm GĐ1', gk1:'GK1', gk2:'GK2', gk3:'GK3',
@@ -6826,8 +6984,9 @@ function openDetail(id) {
 
   const { bth, gd2, bq } = computeScores(hv);
   const start = hv.ngayBatDau;
-  const ngayGiao      = start ? addMonths(start, 2) : '';
-  const ngayHoanThanh = start ? addMonths(start, 6) : '';
+  const calc = computeHVCalc(start, hv.chucDanh, hv.ngayGiaHan);
+  const ngayGiao      = start ? (calc.apDungQuyTacMoi ? addDays(addDays(start, HV_SO_NGAY_PHAN1), 2) : addMonths(start, 2)) : '';
+  const ngayHoanThanh = start ? calc.ngayHoanThanh : '';
   const { hanNop, hanGoc, daGiaHan } = computeHanNop(hv);
   const today         = new Date(); today.setHours(0,0,0,0);
   // [FIX] Dùng parseLocalDate thay vì new Date() để tránh lệch ngày UTC
@@ -6849,7 +7008,8 @@ function openDetail(id) {
 
   const tlItems = [
     { label:'Bắt đầu thực tập',   date: start,          state: start ? 'done' : 'upcoming' },
-    { label:'Giao đề tài',         date: ngayGiao,        state: ngayGiao && parseLocalDate(ngayGiao) <= today ? 'done' : 'upcoming' },
+    ...(calc.apDungQuyTacMoi ? [{ label:`Hạn đánh giá Phần 1 (${calc.tenNhomChucDanh})`, date: calc.hanPhan1, state: calc.hanPhan1 && parseLocalDate(calc.hanPhan1) <= today ? 'done' : 'upcoming' }] : []),
+    { label: calc.apDungQuyTacMoi ? 'Nhắc giao đề tài (bắt đầu Phần 2 + 2 ngày)' : 'Giao đề tài', date: ngayGiao, state: ngayGiao && parseLocalDate(ngayGiao) <= today ? 'done' : 'upcoming' },
     { label:'Hoàn thành thực tập', date: ngayHoanThanh,   state: ngayHoanThanh && parseLocalDate(ngayHoanThanh) <= today ? 'done' : 'upcoming' },
     { label: daGiaHan ? 'Hạn nộp bài (đã gia hạn)' : 'Hạn nộp bài', date: hanNop,
       state: !hanNop ? 'upcoming' : daysLeft < 0 && !isDone(hv) ? 'overdue' : daysLeft !== null && daysLeft <= 14 ? 'warn' : parseLocalDate(hanNop) <= today ? 'done' : 'upcoming'
@@ -6882,7 +7042,8 @@ function openDetail(id) {
         <div class="detail-sub">
           <span><b>Mã:</b> ${escapeHTML(hv.maHV)}</span>
           ${hv.chucDanh ? `<span class="badge ${getBadgeCD(hv.chucDanh)}">${escapeHTML(hv.chucDanh)}</span>` : ''}
-          ${hv.donVi ? `<span>🏢 ${escapeHTML(hv.donVi)}</span>` : ''}
+          ${hv.donVi ? `<span>🏢 ${hv.donVi2 ? 'P1: ' : ''}${escapeHTML(hv.donVi)}</span>` : ''}
+          ${hv.donVi2 ? `<span>🏢 P2: ${escapeHTML(hv.donVi2)}</span>` : ''}
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-shrink:0">
@@ -6903,14 +7064,14 @@ function openDetail(id) {
       </div>
 
       <div class="detail-card">
-        <div class="detail-card-title">Điểm số</div>
-        ${scoreRow('Điểm GĐ1', isNaN(parseFloat(hv.diemGD1)) ? null : parseFloat(hv.diemGD1), '(nhập tay)')}
+        <div class="detail-card-title">Điểm số${calc.apDungQuyTacMoi ? ` <span style="font-weight:400;color:var(--text-faint);font-size:12px">(quy tắc mới — ${calc.tenNhomChucDanh})</span>` : ''}</div>
+        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm phần 1' : 'Điểm GĐ1', isNaN(parseFloat(hv.diemGD1)) ? null : parseFloat(hv.diemGD1), calc.apDungQuyTacMoi ? '(phiếu đánh giá quá trình)' : '(nhập tay)')}
         ${scoreRow('GK1', isNaN(parseFloat(hv.gk1)) ? null : parseFloat(hv.gk1))}
         ${scoreRow('GK2', isNaN(parseFloat(hv.gk2)) ? null : parseFloat(hv.gk2))}
-        ${scoreRow('GK3', isNaN(parseFloat(hv.gk3)) ? null : parseFloat(hv.gk3))}
+        ${calc.apDungQuyTacMoi ? '' : scoreRow('GK3', isNaN(parseFloat(hv.gk3)) ? null : parseFloat(hv.gk3))}
         ${scoreRow('Điểm quá trình', isNaN(parseFloat(hv.diemQuyTrinh)) ? null : parseFloat(hv.diemQuyTrinh))}
-        ${scoreRow('Điểm GĐ2', gd2, '(tự tính)')}
-        ${scoreRow('Bình quân chung', bq, '(GĐ1×30% + GĐ2×70%)')}
+        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm phần 2' : 'Điểm GĐ2', gd2, '(tự tính)')}
+        ${scoreRow(calc.apDungQuyTacMoi ? 'Điểm đánh giá GĐ2 (thực tập)' : 'Bình quân chung', bq, calc.apDungQuyTacMoi ? '(Phần 1×30% + Phần 2×70%)' : '(GĐ1×30% + GĐ2×70%)')}
       </div>
     </div>
 
